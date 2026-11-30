@@ -1,0 +1,519 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXORA</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080808;color:#fff;font-family:Arial,sans-serif}
+header{padding:15px 20px;display:flex;align-items:center;justify-content:center;position:relative;color:#e9bd52;font-size:27px;font-weight:bold}
+#settingsBtn{display:none;position:absolute;right:15px;top:12px;width:auto;margin:0;padding:10px 13px}
+.wrap{max-width:480px;margin:auto;padding:15px}
+.card{background:#151515;border:1px solid #333;border-radius:15px;padding:18px;margin:14px 0}
+h2{color:#e9bd52;font-size:19px}
+input{width:100%;padding:14px;margin:8px 0;background:#090909;color:white;border:1px solid #444;border-radius:9px;font-size:15px}
+button{background:#e9bd52;color:#111;border:0;border-radius:9px;padding:13px;font-weight:bold;width:100%;margin:7px 0;font-size:15px}
+button.secondary{background:#292929;color:#e9bd52;border:1px solid #555}
+button:disabled{opacity:.45}
+.small{color:#aaa;font-size:13px}
+.gold{color:#e9bd52}
+.balance{font-size:32px;font-weight:bold;color:#e9bd52;margin:12px 0}
+nav{display:flex;gap:7px;position:sticky;bottom:0;background:#080808;padding:10px 0;z-index:5}
+nav button{font-size:12px;padding:13px 4px;margin:0;flex:1}
+.page{display:none}
+.page.active{display:block}
+#app{display:none}
+#auth{display:block}
+.msg{padding:10px;color:#e9bd52;font-size:13px;overflow-wrap:anywhere}
+#settingsPanel{display:none}
+.mission{border:1px solid #444;border-radius:12px;padding:14px;margin:12px 0;background:#101010}
+.missionTop{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.missionReward{font-size:22px;color:#e9bd52;font-weight:bold}
+.mission button{margin-top:10px}
+.progress{height:7px;background:#333;border-radius:10px;overflow:hidden;margin:10px 0}
+.progress span{display:block;height:100%;background:#e9bd52;width:0}
+.refcode{font-size:24px;letter-spacing:2px;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+
+<header>
+ ⭐ NEXORA
+ <button id="settingsBtn" class="secondary" onclick="toggleSettings()">⚙</button>
+</header>
+
+<div class="wrap">
+
+<section id="auth">
+ <div class="card">
+  <h2 id="authTitle">Create Account</h2>
+  <input id="username" placeholder="Username">
+  <input id="email" type="email" placeholder="Email address">
+  <input id="password" type="password" placeholder="Password">
+  <button id="authBtn" onclick="signup()">CREATE ACCOUNT</button>
+  <button class="secondary" onclick="toggleAuth()">Already have an account? Login</button>
+  <div class="msg" id="authMsg"></div>
+ </div>
+</section>
+
+<section id="app">
+
+ <div id="settingsPanel" class="card">
+  <h2>SETTINGS ⚙</h2>
+  <button class="secondary" onclick="logout()">LOG OUT</button>
+ </div>
+
+ <div id="home" class="page active">
+  <div class="card">
+   <div class="small">YOUR BALANCE</div>
+   <div class="balance">$<span id="balance">0.00</span></div>
+   <div class="small">NEXORA account</div>
+  </div>
+ </div>
+
+ <div id="withdraw" class="page">
+  <div class="card">
+   <h2>USDT Withdrawal</h2>
+   <p class="small">Network: BEP20 (BNB Smart Chain)</p>
+   <p class="gold">Minimum withdrawal: $5.00</p>
+   <input id="amount" type="number" min="5" step="0.01" placeholder="Amount in USDT">
+   <input id="wallet" placeholder="Your BEP20 wallet address">
+   <button onclick="withdrawMoney()">SUBMIT WITHDRAWAL</button>
+   <div id="withdrawMsg" class="msg"></div>
+  </div>
+
+  <div class="card">
+   <h2>Withdrawal History</h2>
+   <div id="history" class="small">Loading...</div>
+  </div>
+ </div>
+
+ <div id="invite" class="page">
+  <div class="card">
+   <h2>INVITE FRIENDS ⭐</h2>
+   <p class="small">Your personal referral code:</p>
+   <h2 id="refCode" class="refcode">Creating your code...</h2>
+   <p class="small">Your personal invite link:</p>
+   <input id="refLink" readonly placeholder="Creating your link...">
+   <button onclick="copyReferral()">COPY INVITE LINK</button>
+   <div id="refMsg" class="msg"></div>
+   <p class="small">People invited: <b class="gold" id="refCount">0</b></p>
+   <p class="small">Invite a new user: you earn $1.00 and your friend earns $0.50.</p>
+  </div>
+
+  <div class="card">
+   <h2>MISSIONS 🏆</h2>
+   <p class="small">Invite real new users and claim each reward once.</p>
+   <div id="missions">Loading missions...</div>
+   <div id="missionMsg" class="msg"></div>
+  </div>
+ </div>
+
+ <nav>
+  <button onclick="showPage('home')">HOME</button>
+  <button onclick="showPage('withdraw')">WITHDRAW</button>
+  <button onclick="showPage('invite')">INVITE</button>
+ </nav>
+
+</section>
+</div>
+
+<script>
+const SUPABASE_URL="https://bhiuothvmarvlcklmnnr.supabase.co";
+const SUPABASE_KEY="sb_publishable_cyW5lmewhUa6vvrViImzaQ_qKqOLOHp";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+let isSignup=true;
+let currentUser=null;
+
+function toggleAuth(){
+ isSignup=!isSignup;
+ document.getElementById("authTitle").textContent=isSignup?"Create Account":"Login";
+ document.getElementById("authBtn").textContent=isSignup?"CREATE ACCOUNT":"LOGIN";
+ document.getElementById("username").style.display=isSignup?"block":"none";
+ document.getElementById("authMsg").textContent="";
+}
+
+async function signup(){
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
+ const username=document.getElementById("username").value.trim();
+ const msg=document.getElementById("authMsg");
+
+ if(!email||!password||(isSignup&&!username)){
+  msg.textContent="Please fill in all required fields.";
+  return;
+ }
+
+ msg.textContent="Please wait...";
+
+ try{
+  if(isSignup){
+   const referredBy=new URLSearchParams(location.search).get("ref")||"";
+
+   const {data,error}=await db.auth.signUp({
+    email,
+    password,
+    options:{
+     data:{
+      username,
+      referred_by:referredBy
+     }
+    }
+   });
+
+   if(error)throw error;
+
+   if(!data.session){
+    msg.textContent="Account created! Check your email to confirm, then log in.";
+    return;
+   }
+  }else{
+   const {error}=await db.auth.signInWithPassword({email,password});
+   if(error)throw error;
+  }
+
+  await checkSession();
+
+ }catch(e){
+  msg.textContent=e.message;
+ }
+}
+
+/* WEBSITE CREATES EACH USER'S UNIQUE CODE */
+function makeReferralCode(){
+ const chars="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+ let result="NEX";
+
+ if(window.crypto && window.crypto.getRandomValues){
+  const values=new Uint8Array(8);
+  window.crypto.getRandomValues(values);
+  for(let i=0;i<8;i++){
+   result+=chars[values[i]%chars.length];
+  }
+ }else{
+  for(let i=0;i<8;i++){
+   result+=chars[Math.floor(Math.random()*chars.length)];
+  }
+ }
+
+ return result;
+}
+
+/* SAVE WEBSITE-GENERATED CODE IN SUPABASE */
+async function ensureReferralCode(existingCode){
+ if(existingCode && /^NEX[A-Z0-9]{8}$/.test(existingCode)){
+  return existingCode;
+ }
+
+ for(let attempt=0;attempt<10;attempt++){
+  const newCode=makeReferralCode();
+
+  const {data,error}=await db.rpc(
+   "nexora_set_my_referral_code",
+   {p_code:newCode}
+  );
+
+  if(!error && data){
+   return data;
+  }
+
+  if(error && !error.message.toLowerCase().includes("already used")){
+   throw error;
+  }
+ }
+
+ throw new Error("Could not create a unique referral code. Please try again.");
+}
+
+async function checkSession(){
+ const {data,error}=await db.auth.getSession();
+
+ if(error){
+  console.error(error);
+  return;
+ }
+
+ if(data.session){
+  currentUser=data.session.user;
+
+  document.getElementById("auth").style.display="none";
+  document.getElementById("app").style.display="block";
+  document.getElementById("settingsBtn").style.display="block";
+
+  await loadProfile();
+  await loadHistory();
+
+ }else{
+  currentUser=null;
+
+  document.getElementById("auth").style.display="block";
+  document.getElementById("app").style.display="none";
+  document.getElementById("settingsBtn").style.display="none";
+  document.getElementById("settingsPanel").style.display="none";
+ }
+}
+
+async function loadProfile(){
+ const codeBox=document.getElementById("refCode");
+ const linkBox=document.getElementById("refLink");
+
+ codeBox.textContent="Loading your code...";
+ linkBox.value="";
+
+ try{
+  const {data,error}=await db.from("profiles")
+   .select("username,balance,referral_code")
+   .eq("id",currentUser.id)
+   .single();
+
+  if(error)throw error;
+
+  document.getElementById("balance").textContent=
+   Number(data.balance).toFixed(2);
+
+  const code=await ensureReferralCode(data.referral_code);
+
+  codeBox.textContent=code;
+
+  const link=new URL(location.href);
+  link.searchParams.delete("ref");
+  link.searchParams.set("ref",code);
+
+  linkBox.value=link.toString();
+
+  document.getElementById("refMsg").textContent=
+   "Your personal referral link is ready!";
+
+ }catch(e){
+  codeBox.textContent="Code not ready";
+  linkBox.value="";
+  document.getElementById("refMsg").textContent=
+   "Referral error: "+e.message;
+ }
+}
+
+async function withdrawMoney(){
+ const amount=Number(document.getElementById("amount").value);
+ const wallet=document.getElementById("wallet").value.trim();
+ const msg=document.getElementById("withdrawMsg");
+
+ if(!amount||amount<5||!Number.isFinite(amount)){
+  msg.textContent="Minimum withdrawal is $5.00.";
+  return;
+ }
+
+ if(!wallet.startsWith("0x")||wallet.length!==42){
+  msg.textContent="Enter a valid BEP20 wallet address.";
+  return;
+ }
+
+ msg.textContent="Submitting request...";
+
+ try{
+  const {error}=await db.rpc("nexora_withdraw",{
+   p_amount:amount,
+   p_wallet:wallet
+  });
+
+  if(error)throw error;
+
+  msg.textContent="Withdrawal request submitted. Status: Pending.";
+  document.getElementById("amount").value="";
+  document.getElementById("wallet").value="";
+
+  await loadProfile();
+  await loadHistory();
+
+ }catch(e){
+  msg.textContent=e.message;
+ }
+}
+
+async function loadHistory(){
+ const {data,error}=await db.from("withdrawals")
+  .select("amount,status,created_at")
+  .eq("user_id",currentUser.id)
+  .order("created_at",{ascending:false})
+  .limit(10);
+
+ if(error){
+  document.getElementById("history").textContent=error.message;
+  return;
+ }
+
+ const box=document.getElementById("history");
+
+ if(!data.length){
+  box.textContent="No withdrawal requests yet.";
+  return;
+ }
+
+ box.innerHTML=data.map(item=>
+  `<p>$${Number(item.amount).toFixed(2)} — ${safe(item.status)}</p>`
+ ).join("");
+}
+
+async function loadMissions(){
+ const box=document.getElementById("missions");
+ box.textContent="Loading missions...";
+
+ try{
+  const {data,error}=await db.rpc("nexora_mission_status");
+  if(error)throw error;
+
+  const count=Number(data.referral_count||0);
+  const claimed=(data.claimed||[]).map(Number);
+
+  document.getElementById("refCount").textContent=count;
+
+  const missions=[
+   {target:5,reward:5},
+   {target:30,reward:60},
+   {target:100,reward:150}
+  ];
+
+  box.innerHTML=missions.map(m=>{
+   const done=claimed.includes(m.target);
+   const reached=count>=m.target;
+   const percent=Math.min(100,(count/m.target)*100);
+
+   return `
+    <div class="mission">
+     <div class="missionTop">
+      <b>${m.target} FRIENDS</b>
+      <span class="missionReward">$${m.reward}</span>
+     </div>
+     <div class="small">${count} / ${m.target} invited users</div>
+     <div class="progress">
+      <span style="width:${percent}%"></span>
+     </div>
+     ${
+      done
+       ? '<button class="secondary" disabled>CLAIMED ✓</button>'
+       : reached
+        ? `<button onclick="claimMission(${m.target},this)">CLAIM $${m.reward}</button>`
+        : '<button class="secondary" disabled>NOT COMPLETED</button>'
+     }
+    </div>`;
+  }).join("");
+
+ }catch(e){
+  box.textContent="Mission error: "+e.message;
+ }
+}
+
+async function claimMission(target,button){
+ const msg=document.getElementById("missionMsg");
+ const rewards={5:5,30:60,100:150};
+
+ if(!confirm("Claim the $"+rewards[target]+" mission reward?"))return;
+
+ button.disabled=true;
+ msg.textContent="Processing mission reward...";
+
+ try{
+  const {error}=await db.rpc("nexora_claim_mission",{
+   p_milestone:target
+  });
+
+  if(error)throw error;
+
+  msg.textContent="Mission reward added to your balance!";
+
+  await loadProfile();
+  await loadMissions();
+
+ }catch(e){
+  msg.textContent=e.message;
+  button.disabled=false;
+ }
+}
+
+function safe(value){
+ return String(value??"").replace(/[&<>"']/g,c=>({
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#39;"
+ }[c]));
+}
+
+function showPage(page){
+ document.querySelectorAll(".page").forEach(p=>
+  p.classList.remove("active")
+ );
+
+ document.getElementById(page).classList.add("active");
+ document.getElementById("settingsPanel").style.display="none";
+
+ if(page==="invite"){
+  loadProfile();
+  loadMissions();
+ }
+
+ if(page==="withdraw"){
+  loadHistory();
+ }
+}
+
+function toggleSettings(){
+ const panel=document.getElementById("settingsPanel");
+ panel.style.display=
+  panel.style.display==="block"?"none":"block";
+}
+
+async function copyReferral(){
+ const link=document.getElementById("refLink").value;
+ const msg=document.getElementById("refMsg");
+
+ if(!link){
+  msg.textContent="Your invite link is not ready yet.";
+  return;
+ }
+
+ try{
+  if(navigator.clipboard && window.isSecureContext){
+   await navigator.clipboard.writeText(link);
+  }else{
+   const input=document.getElementById("refLink");
+   input.focus();
+   input.select();
+   const copied=document.execCommand("copy");
+   if(!copied)throw new Error("Copy failed");
+  }
+
+  msg.textContent="Invite link copied! Share it with your friends.";
+
+ }catch(e){
+  msg.textContent="Please select the link and copy it manually.";
+ }
+}
+
+async function logout(){
+ await db.auth.signOut();
+ currentUser=null;
+ await checkSession();
+}
+
+db.auth.onAuthStateChange((_event,session)=>{
+ if(session){
+  setTimeout(()=>{
+   if(!currentUser || currentUser.id!==session.user.id){
+    checkSession();
+   }
+  },0);
+ }else{
+  currentUser=null;
+  setTimeout(checkSession,0);
+ }
+});
+
+checkSession();
+</script>
+</body>
+</html>
