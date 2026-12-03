@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NEXORA</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<!-- ADCASH ADS -->
+<script id="aclib" type="text/javascript" src="//acscdn.com/script/aclib.js"></script>
+<script type="text/javascript">
+aclib.runAutoTag({
+    zoneId: 'vmgblnlyey',
+});
+</script>
+
+<style>
+*{box-sizing:border-box}body{margin:0;background:#080808;color:#fff;font-family:Arial,sans-serif}
+header{padding:17px 20px;text-align:center;color:#e9bd52;font-size:27px;font-weight:bold;position:relative}
+#settingsBtn{display:none;position:absolute;right:12px;top:10px;width:auto;margin:0;padding:10px 13px}
+.wrap{max-width:480px;margin:auto;padding:12px 15px 90px}.card{background:#151515;border:1px solid #333;border-radius:15px;padding:18px;margin:14px 0}
+h2{color:#e9bd52;font-size:19px}input,textarea{width:100%;padding:14px;margin:8px 0;background:#090909;color:white;border:1px solid #444;border-radius:9px;font-size:15px}
+textarea{resize:vertical;min-height:85px;font-family:Arial}button{background:#e9bd52;color:#111;border:0;border-radius:9px;padding:13px;font-weight:bold;width:100%;margin:7px 0;font-size:14px}
+button.secondary{background:#292929;color:#e9bd52;border:1px solid #555}button:disabled{opacity:.45}.small{color:#aaa;font-size:13px}.gold{color:#e9bd52}
+.balance{font-size:32px;font-weight:bold;color:#e9bd52;margin:12px 0}
+nav{display:flex;gap:5px;position:fixed;bottom:0;left:0;right:0;background:#080808;border-top:1px solid #333;padding:9px 5px calc(9px + env(safe-area-inset-bottom));z-index:10;max-width:480px;margin:auto}
+nav button{font-size:10px;padding:13px 2px;margin:0;flex:1;background:#202020;color:#aaa}nav button.active{background:#e9bd52;color:#111}
+.page{display:none}.page.active{display:block}#app{display:none}#auth{display:block}.msg{padding:10px;color:#e9bd52;font-size:13px;overflow-wrap:anywhere}#settingsPanel{display:none}
+.mission{border:1px solid #444;border-radius:12px;padding:14px;margin:12px 0;background:#101010}.missionTop{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.missionReward{font-size:22px;color:#e9bd52;font-weight:bold}.progress{height:7px;background:#333;border-radius:10px;overflow:hidden;margin:10px 0}.progress span{display:block;height:100%;background:#e9bd52;width:0}
+.refcode{font-size:24px;letter-spacing:2px;overflow-wrap:anywhere}.historyItem{padding:14px 0;border-bottom:1px solid #333;overflow-wrap:anywhere}
+.historyStatus{font-weight:bold;color:#e9bd52}.historyItem a{color:#e9bd52}
+.avatar{width:100px;height:100px;border-radius:50%;object-fit:cover;border:3px solid #e9bd52;background:#222;display:block}
+.blueTick{display:none;position:absolute;top:0;right:0;width:27px;height:27px;background:#168cff;border:3px solid #151515;border-radius:50%;color:white;font-size:17px;font-weight:bold;text-align:center;line-height:21px;box-shadow:0 2px 8px #000}.blueTick.show{display:block}
+.fileLabel{display:block;text-align:center;color:#e9bd52;margin:12px 0;font-size:14px}input[type=file]{display:none}.locked{color:#aaa;font-size:12px;margin-top:5px}
+.topUser,.searchResult,.followUser{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #333;cursor:pointer}.topUser:last-child,.searchResult:last-child,.followUser:last-child{border-bottom:0}
+.topAvatar{width:48px;height:48px;border-radius:50%;object-fit:cover;background:#292929;border:2px solid #e9bd52;flex-shrink:0}.topInfo{flex:1;min-width:0}.topName{font-weight:bold;overflow-wrap:anywhere}.topCount{font-size:12px;color:#aaa;margin-top:5px}.rank{color:#e9bd52;font-weight:bold;width:23px}
+.publicOverlay{display:none;position:fixed;inset:0;background:#080808;z-index:30;overflow-y:auto;padding:15px 15px 40px}.publicWrap{max-width:450px;margin:auto}
+.profileHead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:10px 0 18px}.profileIdentity{flex:1;min-width:0}.profileDisplayName{font-size:23px;font-weight:bold;color:#e9bd52;overflow-wrap:anywhere}.profileHandle{font-size:13px;color:#aaa;margin-top:6px;overflow-wrap:anywhere}
+.profilePhotoWrap{width:105px;height:105px;position:relative;flex-shrink:0}.profilePhotoWrap .avatar{width:100px;height:100px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:16px 0}.stat{background:#101010;border:1px solid #333;border-radius:10px;padding:12px 4px;text-align:center;cursor:pointer}
+.stat b{display:block;color:#e9bd52;font-size:19px}.stat span{display:block;color:#aaa;font-size:11px;margin-top:5px}.stat:active{background:#292929}
+.bioText{white-space:pre-wrap;overflow-wrap:anywhere;color:#ddd;margin:15px 0;line-height:1.45}.publicBalance{font-size:24px;color:#e9bd52;font-weight:bold;text-align:center;margin:12px}
+.modal{display:none;position:fixed;inset:0;background:#080808;z-index:50;overflow-y:auto;padding:15px}.modalInner{max-width:450px;margin:auto}.modalTitle{font-size:20px;color:#e9bd52;font-weight:bold;margin:18px 0}
+</style>
+</head>
+<body>
+
+<header>⭐ NEXORA <button id="settingsBtn" class="secondary" onclick="toggleSettings()">⚙</button></header>
+
+<div class="wrap">
+<section id="auth">
+<div class="card">
+<h2 id="authTitle">Create Account</h2>
+<input id="username" placeholder="Username">
+<input id="email" type="email" placeholder="Email address">
+<input id="password" type="password" placeholder="Password">
+<button id="authBtn" onclick="signup()">CREATE ACCOUNT</button>
+<button class="secondary" onclick="toggleAuth()">Already have an account? Login</button>
+<div class="msg" id="authMsg"></div>
+</div>
+</section>
+
+<section id="app">
+<div id="settingsPanel" class="card">
+<h2>SETTINGS ⚙</h2>
+<button class="secondary" onclick="logout()">LOG OUT</button>
+</div>
+
+<div id="home" class="page active">
+<div class="card">
+<div class="small">YOUR BALANCE</div>
+<div class="balance">$<span id="balance">0.00</span></div>
+<div class="small">NEXORA account</div>
+</div>
+</div>
+
+<div id="withdraw" class="page">
+<div class="card">
+<h2>BNB Withdrawal</h2>
+<p class="small">Payment network: BNB Smart Chain (BEP20)</p>
+<p class="gold">Minimum withdrawal: $1 USD</p>
+<p class="small">Your balance is shown in USD. Approved payments are sent manually in BNB.</p>
+<input id="amount" type="number" min="1" step="0.01" placeholder="Amount in USD">
+<input id="wallet" placeholder="Your BEP20 wallet address">
+<button onclick="withdrawMoney()">SUBMIT WITHDRAWAL</button>
+<div id="withdrawMsg" class="msg"></div>
+</div>
+</div>
+
+<div id="historyPage" class="page">
+<div class="card">
+<h2>WITHDRAWAL HISTORY</h2>
+<div id="history" class="small">Loading...</div>
+<button class="secondary" onclick="loadHistory()">REFRESH HISTORY</button>
+</div>
+</div>
+
+<div id="invite" class="page">
+<div class="card">
+<h2>INVITE FRIENDS ⭐</h2>
+<p class="small">Your personal referral code:</p>
+<h2 id="refCode" class="refcode">Creating your code...</h2>
+<p class="small">Your personal invite link:</p>
+<input id="refLink" readonly placeholder="Creating your link...">
+<button onclick="copyReferral()">COPY INVITE LINK</button>
+<div id="refMsg" class="msg"></div>
+<p class="small">People invited: <b class="gold" id="refCount">0</b></p>
+<p class="small">You earn $1.00 and your friend earns $0.50 for a successful referral.</p>
+</div>
+
+<div class="card">
+<h2>🔎 SEARCH USERS</h2>
+<p class="small">Search for a username and open their profile.</p>
+<input id="userSearchInput" placeholder="Type a username" onkeydown="if(event.key==='Enter')searchUsers()">
+<button onclick="searchUsers()" id="searchBtn">SEARCH</button>
+<div id="searchResults" class="small">Search for users by username.</div>
+</div>
+
+<div class="card">
+<h2>MISSIONS 🏆</h2>
+<p class="small">Invite real new users and claim each reward once.</p>
+<div id="missions">Loading missions...</div>
+<div id="missionMsg" class="msg"></div>
+</div>
+
+<div class="card">
+<h2>🏆 TOP INVITERS</h2>
+<p class="small">Tap a person to view their profile.</p>
+<div id="topInvites">Loading top inviters...</div>
+<button class="secondary" onclick="loadTopInvites()">REFRESH TOP INVITERS</button>
+</div>
+</div>
+
+<div id="profile" class="page">
+<div class="card">
+<h2>MY PROFILE</h2>
+<div class="profileHead">
+<div class="profileIdentity">
+<div id="profileName" class="profileDisplayName"></div>
+<div id="profileHandle" class="profileHandle"></div>
+</div>
+<div class="profilePhotoWrap">
+<img id="avatarPreview" class="avatar" alt="Profile photo" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Crect width='100%25' height='100%25' fill='%23222222'/%3E%3Ctext x='50%25' y='56%25' text-anchor='middle' font-size='42' fill='%23e9bd52'%3E%3F%3C/text%3E%3C/svg%3E">
+<span id="profileBlueTick" class="blueTick">✓</span>
+</div>
+</div>
+
+<div class="stats">
+<div class="stat" onclick="openFollowList(currentUser.id,'followers')"><b id="myFollowers">0</b><span>FOLLOWERS</span></div>
+<div class="stat" onclick="openFollowList(currentUser.id,'following')"><b id="myFollowing">0</b><span>FOLLOWING</span></div>
+<div class="stat"><b id="myInvites">0</b><span>INVITES</span></div>
+</div>
+
+<div id="myBioDisplay" class="bioText">No bio yet.</div>
+<hr style="border-color:#333;margin:20px 0">
+
+<label class="fileLabel" for="avatarFile">📷 CHANGE PROFILE PHOTO</label>
+<input id="avatarFile" type="file" accept="image/*" onchange="previewAvatar(event)">
+
+<p class="small">Username</p>
+<input id="profileUsername" maxlength="20" placeholder="Your username">
+<div id="usernameInfo" class="locked"></div>
+
+<p class="small">Your Bio (maximum 160 characters)</p>
+<textarea id="profileBio" maxlength="160" placeholder="Write something about yourself..."></textarea>
+<button onclick="saveProfile()">SAVE PROFILE</button>
+<div id="profileMsg" class="msg"></div>
+</div>
+</div>
+
+<nav>
+<button class="active" data-page="home" onclick="showPage('home',this)">HOME</button>
+<button data-page="withdraw" onclick="showPage('withdraw',this)">WITHDRAW</button>
+<button data-page="historyPage" onclick="showPage('historyPage',this)">HISTORY</button>
+<button data-page="invite" onclick="showPage('invite',this)">INVITE</button>
+<button data-page="profile" onclick="showPage('profile',this)">PROFILE</button>
+</nav>
+</section>
+</div>
+
+<div id="publicProfilePanel" class="publicOverlay">
+<div class="publicWrap">
+<button class="secondary" onclick="closePublicProfile()">← BACK</button>
+<div class="card">
+<div id="publicLoading" class="msg">Loading profile...</div>
+<div id="publicContent" style="display:none">
+<div class="profileHead">
+<div class="profileIdentity">
+<div id="publicName" class="profileDisplayName"></div>
+<div id="publicHandle" class="profileHandle"></div>
+</div>
+<div class="profilePhotoWrap">
+<img id="publicAvatar" class="avatar" alt="Profile photo">
+<span id="publicBlueTick" class="blueTick">✓</span>
+</div>
+</div>
+<div class="stats">
+<div class="stat" onclick="openFollowList(viewedProfileId,'followers')"><b id="publicFollowers">0</b><span>FOLLOWERS</span></div>
+<div class="stat" onclick="openFollowList(viewedProfileId,'following')"><b id="publicFollowing">0</b><span>FOLLOWING</span></div>
+<div class="stat"><b id="publicInvites">0</b><span>INVITES</span></div>
+</div>
+<div id="publicBio" class="bioText"></div>
+<div class="publicTitle small" style="text-align:center">PUBLIC ACCOUNT BALANCE</div>
+<div id="publicBalance" class="publicBalance">$0.00</div>
+<button id="followBtn" onclick="toggleFollow()">FOLLOW</button>
+<div id="publicMsg" class="msg"></div>
+</div>
+</div>
+</div>
+</div>
+
+<div id="followListPanel" class="modal">
+<div class="modalInner">
+<button class="secondary" onclick="closeFollowList()">← BACK TO PROFILE</button>
+<div id="followListTitle" class="modalTitle">FOLLOWERS</div>
+<div id="followListContent" class="card">Loading...</div>
+</div>
+</div>
+
+<script>
+const SUPABASE_URL="https://bhiuothvmarvlcklmnnr.supabase.co";
+const SUPABASE_KEY="sb_publishable_cyW5lmewhUa6vvrViImzaQ_qKqOLOHp";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+let isSignup=true,currentUser=null,profileData=null,selectedAvatar=null,viewedProfileId=null,isFollowingCurrent=false,followListReturn="profile";
+
+function safe(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+
+function getAvatarUrl(path){
+if(!path)return "";
+if(path.startsWith("http://")||path.startsWith("https://"))return path;
+return db.storage.from("nexora-avatars").getPublicUrl(path).data.publicUrl;
+}
+
+function defaultAvatar(){
+return "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Crect width='100%25' height='100%25' fill='%23222222'/%3E%3Ctext x='50%25' y='56%25' text-anchor='middle' font-size='42' fill='%23e9bd52'%3E%3F%3C/text%3E%3C/svg%3E";
+}
+
+function toggleAuth(){
+isSignup=!isSignup;
+document.getElementById("authTitle").textContent=isSignup?"Create Account":"Login";
+document.getElementById("authBtn").textContent=isSignup?"CREATE ACCOUNT":"LOGIN";
+document.getElementById("username").style.display=isSignup?"block":"none";
+document.getElementById("authMsg").textContent="";
+}
+
+async function signup(){
+const email=document.getElementById("email").value.trim();
+const password=document.getElementById("password").value;
+const username=document.getElementById("username").value.trim();
+const msg=document.getElementById("authMsg");
+
+if(!email||!password||(isSignup&&!username)){
+msg.textContent="Please fill in all required fields.";
+return;
+}
+
+msg.textContent="Please wait...";
+
+try{
+if(isSignup){
+const referredBy=new URLSearchParams(location.search).get("ref")||"";
+const {data,error}=await db.auth.signUp({email,password,options:{data:{username,referred_by:referredBy}}});
+if(error)throw error;
+if(!data.session){
+msg.textContent="Account created! Check your email to confirm, then log in.";
+return;
+}
+}else{
+const {error}=await db.auth.signInWithPassword({email,password});
+if(error)throw error;
+}
+await checkSession();
+}catch(e){
+msg.textContent=e.message;
+}
+}
+
+function makeReferralCode(){
+const chars="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+let result="NEX";
+if(window.crypto&&window.crypto.getRandomValues){
+const values=new Uint8Array(8);
+window.crypto.getRandomValues(values);
+for(let i=0;i<8;i++)result+=chars[values[i]%chars.length];
+}else{
+for(let i=0;i<8;i++)result+=chars[Math.floor(Math.random()*chars.length)];
+}
+return result;
+}
+
+async function ensureReferralCode(code){
+if(code&&/^NEX[A-Z0-9]{8}$/.test(code))return code;
+for(let i=0;i<10;i++){
+const {data,error}=await db.rpc("nexora_set_my_referral_code",{p_code:makeReferralCode()});
+if(!error&&data)return data;
+if(error&&!error.message.toLowerCase().includes("already used"))throw error;
+}
+throw new Error("Could not create a unique referral code.");
+}
+
+async function checkSession(){
+const {data,error}=await db.auth.getSession();
+if(error){console.error(error);return;}
+
+if(data.session){
+currentUser=data.session.user;
+document.getElementById("auth").style.display="none";
+document.getElementById("app").style.display="block";
+document.getElementById("settingsBtn").style.display="block";
+await loadProfile();
+await loadHistory();
+}else{
+currentUser=null;
+profileData=null;
+document.getElementById("auth").style.display="block";
+document.getElementById("app").style.display="none";
+document.getElementById("settingsBtn").style.display="none";
+closePublicProfile();
+closeFollowList();
+}
+}
+
+function displayBlueTick(v){
+document.getElementById("profileBlueTick").classList.toggle("show",v===true);
+}
+
+async function loadProfile(){
+if(!currentUser)return;
+
+try{
+const {data,error}=await db.from("profiles").select("username,balance,referral_code,avatar_url,username_change_used,is_verified,bio").eq("id",currentUser.id).single();
+if(error)throw error;
+
+profileData=data;
+document.getElementById("balance").textContent=Number(data.balance).toFixed(2);
+displayBlueTick(data.is_verified);
+document.getElementById("profileName").textContent=data.username||"NEXORA USER";
+document.getElementById("profileHandle").textContent="@"+(data.username||"user");
+document.getElementById("profileUsername").value=data.username||"";
+document.getElementById("profileBio").value=data.bio||"";
+document.getElementById("myBioDisplay").textContent=data.bio||"No bio yet.";
+document.getElementById("myInvites").textContent="…";
+
+const avatar=getAvatarUrl(data.avatar_url)||defaultAvatar();
+document.getElementById("avatarPreview").src=avatar;
+document.getElementById("profileUsername").disabled=!!data.username_change_used;
+document.getElementById("usernameInfo").textContent=data.username_change_used?"Username change already used. You can still change your photo and Bio.":"You can change your username one time only.";
+
+const [code]=await Promise.all([ensureReferralCode(data.referral_code),loadMyStats()]);
+document.getElementById("refCode").textContent=code;
+
+const link=new URL(location.href);
+link.searchParams.delete("ref");
+link.searchParams.set("ref",code);
+document.getElementById("refLink").value=link.toString();
+document.getElementById("refMsg").textContent="Your personal referral link is ready!";
+
+}catch(e){
+document.getElementById("refCode").textContent="Code not ready";
+document.getElementById("refMsg").textContent="Profile error: "+e.message;
+}
+}
+
+async function loadMyStats(){
+const {data,error}=await db.rpc("nexora_public_profile",{p_user_id:currentUser.id});
+if(error)throw error;
+const p=Array.isArray(data)?data[0]:data;
+if(p){
+document.getElementById("myFollowers").textContent=Number(p.followers_count||0);
+document.getElementById("myFollowing").textContent=Number(p.following_count||0);
+document.getElementById("myInvites").textContent=Number(p.invites_count||0);
+}
+}
+
+async function copyText(t){
+if(navigator.clipboard&&window.isSecureContext)return navigator.clipboard.writeText(t);
+const x=document.createElement("textarea");
+x.value=t;
+document.body.appendChild(x);
+x.select();
+const ok=document.execCommand("copy");
+x.remove();
+if(!ok)throw Error("Copy failed");
+}
+
+async function searchUsers(){
+const q=document.getElementById("userSearchInput").value.trim();
+const box=document.getElementById("searchResults");
+const btn=document.getElementById("searchBtn");
+
+if(q.length<2){box.textContent="Enter at least 2 characters.";return;}
+
+btn.disabled=true;
+box.textContent="Searching...";
+
+try{
+const {data,error}=await db.rpc("nexora_search_users",{p_search:q});
+if(error)throw error;
+if(!data?.length){box.textContent="No users found.";return;}
+box.innerHTML=data.map(u=>userRow(u,"searchResult")).join("");
+}catch(e){
+box.textContent="Search error: "+e.message;
+}finally{
+btn.disabled=false;
+}
+}
+
+function userRow(u,cls="followUser"){
+const a=getAvatarUrl(u.avatar_url);
+return `<div class="${cls}" onclick="openPublicProfile('${safe(u.user_id)}')">${a?`<img class="topAvatar" src="${safe(a)}">`:`<div class="topAvatar"></div>`}<div class="topInfo"><div class="topName">${safe(u.username||"NEXORA USER")} ${u.is_verified?'<span style="color:#168cff">✓</span>':""}</div><div class="topCount">${Number(u.invites_count||0)} invited friends</div></div><span class="gold">VIEW ›</span></div>`;
+}
+
+async function withdrawMoney(){
+const amount=Number(document.getElementById("amount").value);
+const wallet=document.getElementById("wallet").value.trim();
+const msg=document.getElementById("withdrawMsg");
+
+if(!Number.isFinite(amount)||amount<1){
+msg.textContent="Minimum withdrawal is $1.00.";
+return;
+}
+
+if(!/^0x[a-fA-F0-9]{40}$/.test(wallet)){
+msg.textContent="Enter a valid BEP20 wallet address.";
+return;
+}
+
+msg.textContent="Submitting request...";
+
+try{
+const {error}=await db.rpc("nexora_withdraw",{p_amount:amount,p_wallet:wallet});
+if(error)throw error;
+
+msg.textContent="Withdrawal request submitted. Status: Pending.";
+document.getElementById("amount").value="";
+document.getElementById("wallet").value="";
+await loadProfile();
+await loadHistory();
+}catch(e){
+msg.textContent=e.message;
+}
+}
+
+async function loadHistory(){
+const box=document.getElementById("history");
+if(!currentUser)return;
+box.textContent="Loading history...";
+
+try{
+const {data,error}=await db.from("withdrawals").select("amount,status,created_at,network,tx_hash,payout_bnb").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(20);
+if(error)throw error;
+
+if(!data?.length){
+box.textContent="No withdrawal requests yet.";
+return;
+}
+
+box.innerHTML=data.map(x=>`<div class="historyItem"><p>Requested value: <b class="gold">$${Number(x.amount).toFixed(2)} USD</b></p><p>Status: <span class="historyStatus">${safe(x.status||"Pending")}</span></p><p class="small">Network: ${safe(x.network||"BEP20")}</p><p class="small">Date: ${safe(x.created_at?new Date(x.created_at).toLocaleString():"Date unavailable")}</p>${x.payout_bnb!=null?`<p>BNB paid: <b class="gold">${safe(x.payout_bnb)} BNB</b></p>`:""}${x.tx_hash?`<p class="small">TXID: ${safe(x.tx_hash)}</p><p><a href="https://bscscan.com/tx/${encodeURIComponent(x.tx_hash)}" target="_blank" rel="noopener">View transaction on BscScan</a></p>`:""}</div>`).join("");
+}catch(e){
+box.textContent="History error: "+e.message;
+}
+}
+
+async function loadMissions(){
+const box=document.getElementById("missions");
+box.textContent="Loading missions...";
+
+try{
+const {data,error}=await db.rpc("nexora_mission_status");
+if(error)throw error;
+
+const count=Number(data.referral_count||0);
+const claimed=(data.claimed||[]).map(Number);
+document.getElementById("refCount").textContent=count;
+
+box.innerHTML=[{target:5,reward:5},{target:30,reward:60},{target:100,reward:150}].map(m=>{
+const done=claimed.includes(m.target);
+const reached=count>=m.target;
+const pct=Math.min(100,count/m.target*100);
+
+return `<div class="mission"><div class="missionTop"><b>${m.target} FRIENDS</b><span class="missionReward">$${m.reward}</span></div><div class="small">${count} / ${m.target} invited users</div><div class="progress"><span style="width:${pct}%"></span></div>${done?'<button class="secondary" disabled>CLAIMED ✓</button>':reached?`<button onclick="claimMission(${m.target},this)">CLAIM $${m.reward}</button>`:'<button class="secondary" disabled>NOT COMPLETED</button>'}</div>`;
+}).join("");
+
+}catch(e){
+box.textContent="Mission error: "+e.message;
+}
+}
+
+async function claimMission(target,btn){
+const rewards={5:5,30:60,100:150};
+if(!confirm("Claim the $"+rewards[target]+" mission reward?"))return;
+
+btn.disabled=true;
+const msg=document.getElementById("missionMsg");
+msg.textContent="Processing...";
+
+try{
+const {error}=await db.rpc("nexora_claim_mission",{p_milestone:target});
+if(error)throw error;
+
+msg.textContent="Mission reward added to your balance!";
+await loadProfile();
+await loadMissions();
+}catch(e){
+msg.textContent=e.message;
+btn.disabled=false;
+}
+}
+
+function previewAvatar(e){
+const f=e.target.files[0];
+const msg=document.getElementById("profileMsg");
+if(!f)return;
+
+if(!f.type.startsWith("image/")){
+msg.textContent="Please select an image file.";
+e.target.value="";
+return;
+}
+
+if(f.size>3*1024*1024){
+msg.textContent="Image must be smaller than 3 MB.";
+e.target.value="";
+return;
+}
+
+selectedAvatar=f;
+document.getElementById("avatarPreview").src=URL.createObjectURL(f);
+msg.textContent="Photo selected. Press SAVE PROFILE to upload it.";
+}
+
+async function saveProfile(){
+const msg=document.getElementById("profileMsg");
+const username=document.getElementById("profileUsername").value.trim();
+const bio=document.getElementById("profileBio").value.trim();
+
+if(!profileData){
+msg.textContent="Please log in first.";
+return;
+}
+
+if(username.length<3||username.length>20){
+msg.textContent="Username must be 3 to 20 characters.";
+return;
+}
+
+if(bio.length>160){
+msg.textContent="Bio must be 160 characters or less.";
+return;
+}
+
+if(username!==profileData.username&&profileData.username_change_used){
+msg.textContent="You have already used your one username change.";
+return;
+}
+
+msg.textContent="Saving profile...";
+
+try{
+let path=profileData.avatar_url||null;
+
+if(selectedAvatar){
+const ext=(selectedAvatar.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"");
+path=currentUser.id+"/avatar."+ext;
+
+const {error}=await db.storage.from("nexora-avatars").upload(path,selectedAvatar,{upsert:true,contentType:selectedAvatar.type});
+if(error)throw error;
+}
+
+const {error}=await db.rpc("nexora_update_profile",{p_username:username,p_avatar_url:path});
+if(error)throw error;
+
+const {error:be}=await db.rpc("nexora_update_bio",{p_bio:bio});
+if(be)throw be;
+
+selectedAvatar=null;
+document.getElementById("avatarFile").value="";
+msg.textContent="Profile updated successfully!";
+await loadProfile();
+
+}catch(e){
+msg.textContent="Profile error: "+e.message;
+}
+}
+
+async function loadTopInvites(){
+const box=document.getElementById("topInvites");
+box.textContent="Loading top inviters...";
+
+try{
+const {data,error}=await db.rpc("nexora_top_invites");
+if(error)throw error;
+
+if(!data?.length){
+box.textContent="No inviters yet. Be the first!";
+return;
+}
+
+box.innerHTML=data.map((u,i)=>`<div class="topUser" onclick="openPublicProfile('${safe(u.user_id)}')"><div class="rank">#${i+1}</div>${getAvatarUrl(u.avatar_url)?`<img class="topAvatar" src="${safe(getAvatarUrl(u.avatar_url))}">`:'<div class="topAvatar"></div>'}<div class="topInfo"><div class="topName">${safe(u.username||"NEXORA USER")} ${u.is_verified?'<span style="color:#168cff">✓</span>':""}</div><div class="topCount">${Number(u.invites_count||0)} invited friends</div></div></div>`).join("");
+
+}catch(e){
+box.textContent="Top invites error: "+e.message;
+}
+}
+
+async function openPublicProfile(id){
+if(!id)return;
+
+viewedProfileId=id;
+
+const panel=document.getElementById("publicProfilePanel");
+const loading=document.getElementById("publicLoading");
+const content=document.getElementById("publicContent");
+
+panel.style.display="block";
+loading.style.display="block";
+loading.textContent="Loading profile...";
+content.style.display="none";
+
+try{
+const {data,error}=await db.rpc("nexora_public_profile",{p_user_id:id});
+if(error)throw error;
+
+const p=Array.isArray(data)?data[0]:data;
+if(!p)throw Error("Profile not found.");
+
+document.getElementById("publicName").textContent=p.username||"NEXORA USER";
+document.getElementById("publicHandle").textContent="@"+(p.username||"user");
+document.getElementById("publicAvatar").src=getAvatarUrl(p.avatar_url)||defaultAvatar();
+document.getElementById("publicBlueTick").classList.toggle("show",p.is_verified===true);
+document.getElementById("publicBio").textContent=p.bio||"No bio yet.";
+document.getElementById("publicBalance").textContent="$"+Number(p.balance||0).toFixed(2);
+document.getElementById("publicInvites").textContent=Number(p.invites_count||0);
+document.getElementById("publicFollowers").textContent=Number(p.followers_count||0);
+document.getElementById("publicFollowing").textContent=Number(p.following_count||0);
+
+const b=document.getElementById("followBtn");
+
+if(id===currentUser.id){
+b.style.display="none";
+}else{
+b.style.display="block";
+b.disabled=true;
+b.textContent="Checking...";
+
+const {data:f,error:fe}=await db.rpc("nexora_is_following",{p_user_id:id});
+if(fe)throw fe;
+
+isFollowingCurrent=f===true;
+b.textContent=isFollowingCurrent?"UNFOLLOW":"FOLLOW";
+b.disabled=false;
+}
+
+loading.style.display="none";
+content.style.display="block";
+
+}catch(e){
+loading.textContent="Profile error: "+e.message;
+}
+}
+
+async function toggleFollow(){
+if(!viewedProfileId||viewedProfileId===currentUser.id)return;
+
+const b=document.getElementById("followBtn");
+const msg=document.getElementById("publicMsg");
+
+b.disabled=true;
+msg.textContent="Please wait...";
+
+try{
+const fn=isFollowingCurrent?"nexora_unfollow_user":"nexora_follow_user";
+const {error}=await db.rpc(fn,{p_user_id:viewedProfileId});
+if(error)throw error;
+
+isFollowingCurrent=!isFollowingCurrent;
+b.textContent=isFollowingCurrent?"UNFOLLOW":"FOLLOW";
+msg.textContent=isFollowingCurrent?"You are now following this user.":"You unfollowed this user.";
+
+const {data}=await db.rpc("nexora_public_profile",{p_user_id:viewedProfileId});
+const p=Array.isArray(data)?data[0]:data;
+
+if(p){
+document.getElementById("publicFollowers").textContent=p.followers_count;
+document.getElementById("publicFollowing").textContent=p.following_count;
+}
+
+}catch(e){
+msg.textContent="Follow error: "+e.message;
+}finally{
+b.disabled=false;
+}
+}
+
+async function openFollowList(id,type){
+if(!id)return;
+
+followListReturn=id===currentUser.id?"profile":"public";
+
+const panel=document.getElementById("followListPanel");
+const title=document.getElementById("followListTitle");
+const box=document.getElementById("followListContent");
+
+title.textContent=type==="followers"?"FOLLOWERS":"FOLLOWING";
+box.textContent="Loading...";
+panel.style.display="block";
+
+try{
+const {data,error}=await db.rpc("nexora_follow_list",{p_user_id:id,p_list_type:type});
+if(error)throw error;
+
+if(!data?.length){
+box.textContent=type==="followers"?"No followers yet.":"Not following anyone yet.";
+return;
+}
+
+box.innerHTML=data.map(u=>userRow(u)).join("");
+
+}catch(e){
+box.textContent="Could not load list: "+e.message;
+}
+}
+
+function closeFollowList(){
+document.getElementById("followListPanel").style.display="none";
+}
+
+function closePublicProfile(){
+document.getElementById("publicProfilePanel").style.display="none";
+viewedProfileId=null;
+}
+
+function showPage(page,btn){
+document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+document.getElementById(page).classList.add("active");
+
+document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+if(btn)btn.classList.add("active");
+
+document.getElementById("settingsPanel").style.display="none";
+
+if(page==="invite"){
+loadMissions();
+loadTopInvites();
+}
+
+if(page==="historyPage")loadHistory();
+if(page==="profile")loadProfile();
+}
+
+function toggleSettings(){
+const p=document.getElementById("settingsPanel");
+p.style.display=p.style.display==="block"?"none":"block";
+}
+
+async function copyReferral(){
+const link=document.getElementById("refLink").value;
+const msg=document.getElementById("refMsg");
+
+if(!link){
+msg.textContent="Your invite link is not ready yet.";
+return;
+}
+
+try{
+await copyText(link);
+msg.textContent="Invite link copied! Share it with your friends.";
+}catch(e){
+msg.textContent="Copy failed. Please copy manually.";
+}
+}
+
+async function logout(){
+await db.auth.signOut();
+currentUser=null;
+await checkSession();
+}
+
+db.auth.onAuthStateChange((_event,session)=>{
+if(session){
+setTimeout(()=>{
+if(!currentUser||currentUser.id!==session.user.id)checkSession();
+},0);
+}else{
+currentUser=null;
+setTimeout(checkSession,0);
+}
+});
+
+checkSession();
+</script>
+</body>
+                                                                                        </html>
