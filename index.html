@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NEXORA</title>
 
-<!-- NEXORA PWA -->
 <link rel="manifest" href="./manifest.json">
 <meta name="theme-color" content="#080808">
 <link rel="apple-touch-icon" href="./icon-192.png">
@@ -84,8 +83,6 @@ input[type=file]{display:none}
 .modal{display:none;position:fixed;inset:0;background:#080808;z-index:50;overflow-y:auto;padding:15px}
 .modalInner{max-width:450px;margin:auto}
 .modalTitle{font-size:20px;color:#e9bd52;font-weight:bold;margin:18px 0}
-
-/* CHAT */
 .chatSearchBox{display:flex;gap:7px;align-items:center}
 .chatSearchBox input{flex:1;min-width:0}
 .chatSearchBox button{width:95px;flex-shrink:0}
@@ -134,6 +131,8 @@ input[type=file]{display:none}
 
 <div id="home" class="page active">
 <div class="card">
+<button id="installAppBtn" onclick="installNexora()">📲 INSTALL NEXORA</button>
+<div id="installMsg" class="small" style="text-align:center">Install NEXORA on your phone.</div>
 <button onclick="openWithdraw()">WITHDRAW</button>
 <div class="small">YOUR BALANCE</div>
 <div class="balance">$<span id="balance">0.00</span></div>
@@ -195,7 +194,6 @@ input[type=file]{display:none}
 </div>
 </div>
 
-<!-- CHAT -->
 <div id="chat" class="page">
 <div class="card" id="chatSearchPanel">
 <h2>PRIVATE CHAT 💬</h2>
@@ -323,6 +321,56 @@ let chatChannel=null;
 let loadingChatList=false;
 let chatListAgain=false;
 let chatLoadToken=0;
+
+/* PWA INSTALL */
+let deferredInstallPrompt=null;
+const installButton=document.getElementById("installAppBtn");
+const installMessage=document.getElementById("installMsg");
+
+window.addEventListener("beforeinstallprompt",event=>{
+event.preventDefault();
+deferredInstallPrompt=event;
+if(installButton){
+installButton.style.display="block";
+installButton.textContent="📲 INSTALL NEXORA";
+}
+});
+
+window.addEventListener("appinstalled",()=>{
+deferredInstallPrompt=null;
+if(installButton)installButton.textContent="✓ NEXORA INSTALLED";
+if(installMessage)installMessage.textContent="NEXORA has been installed successfully!";
+});
+
+function isNexoraInstalled(){
+return window.matchMedia("(display-mode: standalone)").matches ||
+window.navigator.standalone===true;
+}
+
+async function installNexora(){
+if(isNexoraInstalled()){
+installMessage.textContent="NEXORA is already installed on your phone.";
+installButton.textContent="✓ NEXORA INSTALLED";
+return;
+}
+if(deferredInstallPrompt){
+deferredInstallPrompt.prompt();
+const choice=await deferredInstallPrompt.userChoice;
+if(choice.outcome==="accepted"){
+installMessage.textContent="NEXORA installation started!";
+}else{
+installMessage.textContent="Installation cancelled. You can try again.";
+}
+deferredInstallPrompt=null;
+return;
+}
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+if(isIOS){
+installMessage.textContent="On Safari, tap Share, then choose Add to Home Screen.";
+}else{
+installMessage.textContent="Open Chrome menu ⋮ and choose Install app or Add to Home screen.";
+}
+}
 
 function safe(v){
 return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -592,7 +640,6 @@ function closeFollowList(){document.getElementById("followListPanel").style.disp
 function closePublicProfile(){document.getElementById("publicProfilePanel").style.display="none";viewedProfileId=null;}
 function openWithdraw(){showPage("withdraw",document.querySelector('nav button[data-page="home"]'));}
 
-/* CHAT SEARCH */
 async function searchChatUsers(){
 const q=document.getElementById("chatSearchInput").value.trim(),box=document.getElementById("chatSearchResults"),btn=document.getElementById("chatSearchBtn");
 if(q.length<2){box.textContent="Enter at least 2 characters.";return;}
@@ -616,8 +663,6 @@ return `<div class="chatUser" data-chat-id="${safe(u.user_id)}" data-chat-name="
 }catch(e){box.textContent="Search error: "+e.message;}
 finally{btn.disabled=false;}
 }
-
-/* CLICK HANDLER: SEARCH RESULTS AND SAVED CHATS */
 function handleChatUserTap(event){
 const row=event.target.closest("[data-chat-id]");
 if(!row)return;
@@ -625,8 +670,6 @@ const id=row.dataset.chatId;
 if(!id||!currentUser||id===currentUser.id)return;
 openChat(id,row.dataset.chatName||"NEXORA USER",row.dataset.chatAvatar||defaultAvatar());
 }
-
-/* LOAD SAVED CONVERSATIONS */
 async function loadChatList(){
 if(!currentUser)return;
 if(loadingChatList){chatListAgain=true;return;}
@@ -689,8 +732,6 @@ loadingChatList=false;
 if(chatListAgain){chatListAgain=false;loadChatList();}
 }
 }
-
-/* OPEN A PRIVATE CHAT */
 async function openChat(id,username,avatar){
 if(!id||!currentUser||id===currentUser.id)return;
 activeChatUser={id,username:username||"NEXORA USER",avatar:avatar||defaultAvatar()};
@@ -704,7 +745,6 @@ document.getElementById("chatMessageInput").value="";
 document.getElementById("chatMessages").innerHTML='<div class="small">Loading messages...</div>';
 await loadChatMessages();
 }
-
 function backToChatSearch(){
 activeChatUser=null;
 document.getElementById("chatConversation").style.display="none";
@@ -713,8 +753,6 @@ document.getElementById("chatListPanel").style.display="block";
 document.getElementById("chatMsg").textContent="";
 loadChatList();
 }
-
-/* LOAD BOTH SIDES OF THE CONVERSATION */
 async function loadChatMessages(){
 if(!currentUser||!activeChatUser)return;
 const token=++chatLoadToken;
@@ -739,7 +777,6 @@ return `<div class="chatBubble ${mine?"mine":""}">${safe(m.message)}<div class="
 }).join("");
 }
 box.scrollTop=box.scrollHeight;
-/* Mark only messages received by this user as read */
 const {error:readError}=await db.from("nexora_messages")
 .update({is_read:true})
 .eq("sender_id",otherId)
@@ -751,8 +788,6 @@ loadChatList();
 if(token===chatLoadToken)box.innerHTML=`<div class="msg">Could not load messages: ${safe(e.message)}</div>`;
 }
 }
-
-/* SEND MESSAGE */
 async function sendChatMessage(){
 if(!currentUser||!activeChatUser)return;
 const input=document.getElementById("chatMessageInput");
@@ -775,8 +810,6 @@ await loadChatList();
 }catch(e){msg.textContent="Send error: "+e.message;}
 finally{btn.disabled=false;input.focus();}
 }
-
-/* REALTIME: RECEIVE NEW MESSAGES */
 function startChatRealtime(){
 if(!currentUser)return;
 stopChatRealtime();
@@ -799,8 +832,6 @@ loadChatMessages();
 function stopChatRealtime(){
 if(chatChannel){db.removeChannel(chatChannel);chatChannel=null;}
 }
-
-/* PAGE NAVIGATION */
 function showPage(page,btn){
 document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
 document.getElementById(page).classList.add("active");
@@ -840,8 +871,6 @@ await db.auth.signOut();
 currentUser=null;activeChatUser=null;
 await checkSession();
 }
-
-/* CHAT TAP EVENTS: WORK FOR EVERY USER */
 document.getElementById("chatList").addEventListener("click",handleChatUserTap);
 document.getElementById("chatSearchResults").addEventListener("click",handleChatUserTap);
 
@@ -858,7 +887,6 @@ setTimeout(checkSession,0);
 checkSession();
 </script>
 
-<!-- PWA SERVICE WORKER -->
 <script>
 if ("serviceWorker" in navigator) {
 window.addEventListener("load", () => {
@@ -870,4 +898,4 @@ navigator.serviceWorker.register("./service-worker.js")
 </script>
 
 </body>
-  </html>
+                                                                                                       </html>
