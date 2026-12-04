@@ -1,13 +1,26 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NEXORA</title>
+
+<!-- NEXORA PWA -->
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#080808">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script id="aclib" type="text/javascript" src="//acscdn.com/script/aclib.js"></script>
-<script>window.addEventListener("load",()=>{if(window.aclib)aclib.runAutoTag({zoneId:'vmgblnlyey'});});</script>
+<script>
+window.addEventListener("load",()=>{
+if(window.aclib)aclib.runAutoTag({zoneId:'vmgblnlyey'});
+});
+</script>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#080808;color:#fff;font-family:Arial,sans-serif}
@@ -96,6 +109,7 @@ input[type=file]{display:none}
 .chatEmpty{color:#aaa;text-align:center;padding:22px 5px;font-size:13px}
 </style>
 </head>
+
 <body>
 <header>⭐ NEXORA <button id="settingsBtn" class="secondary" onclick="toggleSettings()">⚙</button></header>
 
@@ -843,13 +857,17 @@ setTimeout(checkSession,0);
 });
 checkSession();
 </script>
+
+<!-- PWA SERVICE WORKER -->
 <script>
 if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./service-worker.js")
-      .catch(error => console.log("PWA error:", error));
-  });
+window.addEventListener("load", () => {
+navigator.serviceWorker.register("./service-worker.js")
+.then(() => console.log("NEXORA PWA ready"))
+.catch(error => console.log("PWA error:", error));
+});
 }
 </script>
+
 </body>
-</html>
+  </html>
